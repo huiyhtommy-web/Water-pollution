@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>認識海洋污染 - 互動挑戰</title>
+    
+    <!-- 引入 React, ReactDOM, Babel 和 Tailwind CSS -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- 替換原有的 Lucide Icons 為內聯 SVG 元件 ---
+        const ChevronRight = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="9 18 15 12 9 6"></polyline></svg>;
+        const ArrowRight = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>;
+        const RefreshCcw = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>;
+        const CheckCircle2 = ({ className, strokeWidth }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth || 2} strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>;
+        const XCircle = ({ className, strokeWidth }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth || 2} strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>;
+
+        // --- 資料定義 ---
+        const debrisData = [
+            { rank: 1, name: "膠水樽", count: 50592, image: "https://i.postimg.cc/W4ByGV6f/jiao-zun.jpg", visualHeight: "70%" },
+            { rank: 2, name: "水樽蓋", count: 10414, image: "https://i.postimg.cc/JhfFN8cj/shui-zun-gai.png", visualHeight: "60%" },
+            { rank: 3, name: "浮球", count: 8698, image: "https://i.postimg.cc/q7PFsrXc/fu-qiu.jpg", visualHeight: "55%" },
+            { rank: 4, name: "衣物鞋", count: 5531, image: "https://i.postimg.cc/pdwSfvYD/yi-wu-xie.png", visualHeight: "45%" },
+            { rank: 5, name: "飲筒", count: 3532, image: "https://i.postimg.cc/hGkYLnbr/yin-guan.jpg", visualHeight: "40%" },
+            { rank: 6, name: "食品包裝袋", count: 3007, image: "https://i.postimg.cc/mrzq1kM8/shi-wu-bao-zhuang-zhi.jpg", visualHeight: "35%" },
+            { rank: 7, name: "火機", count: 3004, image: "https://i.postimg.cc/cJpzRWMw/huo-ji.jpg", visualHeight: "30%" },
+            { rank: 8, name: "漁網與繩子", count: 2532, image: "https://i.postimg.cc/25stQYFc/yu-wang-yu-sheng-zi.jpg", visualHeight: "25%" },
+            { rank: 9, name: "膠袋", count: 2395, image: "https://i.postimg.cc/SKBP647g/jiao-dai.png", visualHeight: "20%" },
+            { rank: 10, name: "非食物容器", count: 1934, image: "https://i.postimg.cc/0NT4Yvdd/ping-guan-rong-qi.png", visualHeight: "15%" }
+        ];
+
+        const quizData = [
+            {
+                id: 1,
+                title: "1. 猜猜我是誰？",
+                testImage: "https://i.postimg.cc/4dK8nxKb/Q-1-test.png",
+                ansImage: "https://i.postimg.cc/ZR9f059H/Q-1-ANS.png",
+                options: ["A. 水母", "B. 泡沫", "C. 膠袋", "D. 魔鬼魚"],
+                correct: 2,
+                explanation: "在海水中漂浮的半透明膠袋，看起來就像一隻水母。"
+            },
+            {
+                id: 2,
+                title: "2. 猜猜我是誰？",
+                testImage: "https://i.postimg.cc/C1ZvdxZj/Q-2-test.png",
+                ansImage: "https://i.postimg.cc/hjJChtJL/Q-2-ANS.png",
+                options: ["A. 水母", "B. 泡沫", "C. 膠袋", "D. 魔鬼魚"],
+                correct: 0,
+                explanation: "這是一隻真正的水母。你發現牠和剛才的膠袋有多相似嗎？"
+            },
+            {
+                id: 3,
+                title: "3. 猜猜我是誰？",
+                testImage: "https://i.postimg.cc/FRfP1Hf2/Q-3-test.png",
+                ansImage: "https://i.postimg.cc/k4VjDg6r/Q-3-ANS.png",
+                options: ["A. 水母", "B. 泡沫", "C. 膠袋", "D. 魔鬼魚", "E. 海龜 + 膠袋"],
+                correct: 4,
+                explanation: "海龜最喜歡吃水母，當牠們分不清膠袋和水母時，就會誤食而導致窒息或生病。"
+            }
+        ];
+
+        function App() {
+            const [step, setStep] = useState('start');
+            const [guess6to10, setGuess6to10] = useState([]);
+            const [guess1to5, setGuess1to5] = useState([]);
+            const [revealedCount, setRevealedCount] = useState(0);
+            const [currentQuiz, setCurrentQuiz] = useState(0);
+            const [selectedOption, setSelectedOption] = useState(null);
+
+            // --- 畫面渲染邏輯 ---
+
+            const renderStart = () => (
+                <div className="flex flex-col items-center justify-center min-h-[70vh] text-center space-y-8 animate-fade-in">
+                    <div className="bg-white/80 p-8 rounded-3xl shadow-xl max-w-2xl border-4 border-green-500">
+                        <h2 className="text-2xl md:text-3xl font-bold text-gray-700 mb-6 bg-green-100 inline-block px-6 py-2 rounded-full">認識海洋污染</h2>
+                        <p className="text-xl text-gray-600 mb-8">海洋垃圾數量排序<br/>由左 (最多) 至右 (最少)</p>
+                        <button 
+                            onClick={() => setStep('guess_6_10')}
+                            className="bg-green-500 hover:bg-green-600 text-white text-2xl font-bold py-4 px-12 rounded-full shadow-lg transform transition hover:scale-105 flex items-center mx-auto"
+                        >
+                            開始挑戰 <ChevronRight className="ml-2 w-8 h-8" />
+                        </button>
+                    </div>
+                </div>
+            );
+
+            const renderGuess = () => {
+                const isPhase1 = step === 'guess_6_10';
+                const currentData = isPhase1 ? [...debrisData] : debrisData.filter(d => d.rank <= 5);
+                const currentRanking = isPhase1 ? guess6to10 : guess1to5;
+                const setCurrentRanking = isPhase1 ? setGuess6to10 : setGuess1to5;
+                const badgeOffset = isPhase1 ? 6 : 1;
+
+                const handleSelect = (name) => {
+                    if (currentRanking.includes(name)) {
+                        setCurrentRanking(currentRanking.filter(item => item !== name));
+                    } else if (currentRanking.length < 5) {
+                        setCurrentRanking([...currentRanking, name]);
+                    }
+                };
+
+                return (
+                    <div className="flex flex-col items-center max-w-4xl mx-auto min-h-[70vh] animate-fade-in py-8">
+                        <h2 className="text-3xl font-bold text-blue-800 mb-2">
+                            {isPhase1 ? "第一階段挑戰！" : "第二階段：最終決戰！"}
+                        </h2>
+                        <p className="text-xl text-gray-700 mb-8 text-center max-w-2xl leading-loose">
+                            {isPhase1 
+                                ? <span>請先選出你認為數量排在 <strong className="inline-block bg-blue-100 text-blue-700 border-2 border-blue-400 font-extrabold px-4 py-1 rounded-full shadow-sm text-2xl mx-1 animate-pulse">第 6 位到第 10 位</strong> 的海洋垃圾（點擊5項）：</span>
+                                : <span>剩下的這 5 種就是數量最多的垃圾了！請為它們排定 <strong className="inline-block bg-red-100 text-red-700 border-2 border-red-400 font-extrabold px-4 py-1 rounded-full shadow-sm text-2xl mx-1 animate-pulse">第 1 位到第 5 位</strong>：</span>
+                            }
+                        </p>
+                        
+                        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 w-full px-4 mb-8">
+                            {currentData.sort((a, b) => a.name.localeCompare(b.name)).map((item, idx) => {
+                                const selectedIndex = currentRanking.indexOf(item.name);
+                                const isSelected = selectedIndex !== -1;
+                                const displayRank = selectedIndex + badgeOffset;
+                                
+                                return (
+                                    <button
+                                        key={idx}
+                                        onClick={() => handleSelect(item.name)}
+                                        className={`relative bg-white border-2 rounded-xl p-4 flex flex-col items-center justify-center hover:shadow-md transition-all group ${isSelected ? 'border-green-500 bg-green-50 scale-105' : 'border-blue-200 hover:border-blue-500 hover:bg-blue-50'}`}
+                                    >
+                                        {isSelected && (
+                                            <div className={`absolute -top-3 -right-3 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg shadow-sm z-10 animate-fade-in ${isPhase1 ? 'bg-blue-500' : 'bg-red-500'}`}>
+                                                {displayRank}
+                                            </div>
+                                        )}
+                                        <img src={item.image} alt={item.name} className="w-24 h-24 md:w-28 md:h-28 object-contain mb-3 group-hover:scale-110 transition-transform mix-blend-multiply" />
+                                        <span className="text-base font-bold text-gray-700">{item.name}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        
+                        <div className="h-16 flex items-center justify-center">
+                            {currentRanking.length === 5 ? (
+                                <button 
+                                    onClick={() => setStep(isPhase1 ? 'ranking_6_10' : 'ranking_1_5')}
+                                    className="bg-blue-600 hover:bg-blue-700 text-white text-xl font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 animate-bounce flex items-center"
+                                >
+                                    完成預測！揭曉結果 <ChevronRight className="ml-2 w-6 h-6" />
+                                </button>
+                            ) : (
+                                <p className="text-gray-500 font-bold bg-white px-6 py-2 rounded-full shadow-sm">
+                                    請再選擇 {5 - currentRanking.length} 個項目...
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderRanking = () => {
+                const isPhase1 = step === 'ranking_6_10';
+                const isPhase1Complete = revealedCount >= 5;
+                const isPhase2Complete = revealedCount === 10;
+                
+                return (
+                    <div className="flex flex-col items-center w-full max-w-5xl mx-auto py-6 animate-fade-in">
+                        <h2 className="text-3xl md:text-4xl font-bold text-blue-900 mb-2 bg-blue-100 px-8 py-2 rounded-lg">
+                            2021年 海洋垃圾統計表 {isPhase1 ? "(第 6-10 位)" : "(第 1-5 位)"}
+                        </h2>
+                        
+                        {isPhase2Complete && (
+                            <p className="text-lg text-red-600 font-bold mt-2 animate-bounce">第一位竟然是它！看看你最終猜中多少個？</p>
+                        )}
+
+                        <div className="w-full bg-blue-400/20 p-4 md:p-8 rounded-2xl flex flex-row items-end justify-center space-x-2 md:space-x-4 h-[450px] overflow-x-auto relative mt-6">
+                            {debrisData.map((item) => {
+                                const isRevealed = item.rank > (10 - revealedCount);
+                                let badgeContent = null;
+                                let isPerfectMatch = false;
+
+                                if (item.rank >= 6) {
+                                    if (guess6to10.includes(item.name)) {
+                                        const rankGuessed = guess6to10.indexOf(item.name) + 6;
+                                        isPerfectMatch = rankGuessed === item.rank;
+                                        badgeContent = `你猜: ${rankGuessed}`;
+                                    } else {
+                                        isPerfectMatch = false;
+                                        badgeContent = "估了前5"; 
+                                    }
+                                } else if (!isPhase1) {
+                                    if (guess1to5.includes(item.name)) {
+                                        const rankGuessed = guess1to5.indexOf(item.name) + 1;
+                                        isPerfectMatch = rankGuessed === item.rank;
+                                        badgeContent = `你猜: ${rankGuessed}`;
+                                    }
+                                }
+                                
+                                return (
+                                    <div key={item.rank} className="flex flex-col items-center justify-end h-full w-16 md:w-24 group relative">
+                                        <div className={`flex flex-col items-center justify-end transition-all duration-700 ease-out w-full mb-2 ${isRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+                                            {isRevealed && badgeContent && (
+                                                <div className="flex flex-col items-center mb-1">
+                                                    {isPerfectMatch ? (
+                                                        <CheckCircle2 className="text-green-500 w-8 h-8 md:w-10 md:h-10 drop-shadow-md animate-bounce" strokeWidth={3} />
+                                                    ) : (
+                                                        <XCircle className="text-red-500 w-8 h-8 md:w-10 md:h-10 drop-shadow-md" strokeWidth={3} />
+                                                    )}
+                                                    <div className={`text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-full mt-1 whitespace-nowrap shadow-sm border ${isPerfectMatch ? 'bg-green-100 text-green-800 border-green-300' : 'bg-red-100 text-red-800 border-red-300'}`}>
+                                                        {badgeContent}
+                                                    </div>
+                                                </div>
+                                            )}
+                                            <img src={item.image} alt={item.name} className="w-12 h-12 md:w-16 md:h-16 object-contain drop-shadow-md mb-1 mix-blend-multiply rounded" />
+                                            <span className="text-[10px] md:text-sm font-bold text-blue-900 text-center leading-tight h-8 flex items-center justify-center">{item.name}</span>
+                                        </div>
+                                        
+                                        <div 
+                                            className={`w-full rounded-t-md flex flex-col items-center justify-end text-white font-bold transition-all duration-1000 ease-out border-b-4 border-blue-900 ${isRevealed ? 'bg-blue-600' : 'bg-blue-300'}`}
+                                            style={{ height: isRevealed ? item.visualHeight : '15%' }}
+                                        >
+                                            <span className="text-lg md:text-2xl mb-1">{item.rank}</span>
+                                            {isRevealed && <span className="text-[10px] md:text-xs mb-2 hidden md:block">{item.count}</span>}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <div className="text-right w-full text-xs text-gray-500 mt-2">資料來源：我的山海日誌 (2021)</div>
+
+                        <div className="mt-8 flex gap-4">
+                            {isPhase1 && !isPhase1Complete && (
+                                <button 
+                                    onClick={() => setRevealedCount(prev => Math.min(prev + 1, 5))}
+                                    className="bg-blue-600 hover:bg-blue-700 text-white text-xl font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105"
+                                >
+                                    揭曉第 {10 - revealedCount} 位
+                                </button>
+                            )}
+                            {isPhase1 && isPhase1Complete && (
+                                <button 
+                                    onClick={() => setStep('guess_1_5')}
+                                    className="bg-red-500 hover:bg-red-600 text-white text-xl font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 flex items-center animate-pulse"
+                                >
+                                    進入第二階段：預測第 1 至 5 位 <ArrowRight className="ml-2" />
+                                </button>
+                            )}
+                            {!isPhase1 && !isPhase2Complete && (
+                                <button 
+                                    onClick={() => setRevealedCount(prev => Math.min(prev + 1, 10))}
+                                    className="bg-blue-600 hover:bg-blue-700 text-white text-xl font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105"
+                                >
+                                    揭曉第 {10 - revealedCount} 位
+                                </button>
+                            )}
+                            {!isPhase1 && isPhase2Complete && (
+                                <button 
+                                    onClick={() => setStep('quiz_intro')}
+                                    className="bg-green-500 hover:bg-green-600 text-white text-xl font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 flex items-center animate-pulse"
+                                >
+                                    下一階段：視覺測驗 <ArrowRight className="ml-2" />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderQuizIntro = () => (
+                <div className="flex flex-col items-center justify-center min-h-[60vh] text-center animate-fade-in">
+                    <div className="bg-blue-900 text-white p-12 rounded-3xl shadow-2xl max-w-3xl relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #ffffff 2px, transparent 2px)', backgroundSize: '30px 30px' }}></div>
+                        <h2 className="text-4xl md:text-5xl font-bold mb-8 z-10 relative text-yellow-300">考考你：</h2>
+                        <p className="text-3xl leading-relaxed z-10 relative">究竟海洋污染<br/>會有什麼影響？</p>
+                        <button 
+                            onClick={() => { setStep('quiz'); setCurrentQuiz(0); setSelectedOption(null); }}
+                            className="mt-12 bg-yellow-400 hover:bg-yellow-500 text-blue-900 text-2xl font-bold py-3 px-10 rounded-full shadow-lg transition-transform hover:scale-105"
+                        >
+                            進入視覺測驗
+                        </button>
+                    </div>
+                </div>
+            );
+
+            const renderQuiz = () => {
+                const quiz = quizData[currentQuiz];
+                const isAnswered = selectedOption !== null;
+                const isCorrect = selectedOption === quiz.correct;
+
+                const handleNext = () => {
+                    if (currentQuiz < quizData.length - 1) {
+                        setCurrentQuiz(prev => prev + 1);
+                        setSelectedOption(null);
+                    } else {
+                        setStep('end');
+                    }
+                };
+
+                return (
+                    <div className="flex flex-col items-center max-w-5xl mx-auto py-4 px-4 animate-fade-in">
+                        <div className="w-full flex justify-between items-center mb-4">
+                            <span className="text-blue-800 font-bold">海洋生物視角測驗</span>
+                            <span className="text-gray-500">進度 {currentQuiz + 1} / {quizData.length}</span>
+                        </div>
+
+                        <div className="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row w-full border border-gray-100">
+                            <div className="md:w-3/5 relative h-[300px] md:h-[500px] bg-blue-50">
+                                <img 
+                                    src={quiz.testImage} 
+                                    alt="測驗圖片" 
+                                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${isAnswered ? 'opacity-0' : 'opacity-100'}`} 
+                                />
+                                <img 
+                                    src={quiz.ansImage} 
+                                    alt="解答圖片" 
+                                    className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${isAnswered ? 'opacity-100' : 'opacity-0'}`} 
+                                />
+                            </div>
+                            
+                            <div className="md:w-2/5 p-6 md:p-8 flex flex-col justify-center bg-gray-50">
+                                <h3 className="text-2xl font-bold text-gray-800 mb-6">{quiz.title}</h3>
+                                
+                                <div className="space-y-3 mb-6">
+                                    {quiz.options.map((opt, idx) => {
+                                        let btnStyle = "bg-white border-2 border-gray-200 text-gray-700 hover:border-blue-400 hover:bg-blue-50";
+                                        if (isAnswered) {
+                                            if (idx === quiz.correct) btnStyle = "bg-green-100 border-2 border-green-500 text-green-800 font-bold";
+                                            else if (idx === selectedOption) btnStyle = "bg-red-100 border-2 border-red-500 text-red-800";
+                                            else btnStyle = "bg-gray-100 border-2 border-gray-200 text-gray-400 opacity-50";
+                                        }
+
+                                        return (
+                                            <button
+                                                key={idx}
+                                                disabled={isAnswered}
+                                                onClick={() => setSelectedOption(idx)}
+                                                className={`w-full text-left px-6 py-4 rounded-xl text-lg transition-all ${btnStyle} flex justify-between items-center`}
+                                            >
+                                                {opt}
+                                                {isAnswered && idx === quiz.correct && <CheckCircle2 className="text-green-600 w-6 h-6" />}
+                                                {isAnswered && idx === selectedOption && idx !== quiz.correct && <XCircle className="text-red-600 w-6 h-6" />}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {isAnswered && (
+                                    <div className="animate-fade-in flex flex-col">
+                                        <div className={`p-4 rounded-lg mb-4 ${isCorrect ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'}`}>
+                                            <p className="font-bold mb-1">{isCorrect ? '答對了！' : '哎呀，不是喔！'}</p>
+                                            <p className="text-sm">{quiz.explanation}</p>
+                                        </div>
+                                        <button 
+                                            onClick={handleNext}
+                                            className="bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold text-lg flex justify-center items-center"
+                                        >
+                                            {currentQuiz < quizData.length - 1 ? '下一題' : '查看總結'} <ArrowRight className="ml-2 w-5 h-5" />
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderEnd = () => (
+                <div className="flex flex-col items-center justify-center min-h-[70vh] text-center animate-fade-in space-y-6">
+                    <div className="text-6xl mb-4">🌍🐢💙</div>
+                    <h2 className="text-4xl font-bold text-blue-900 mb-4">謝謝你完成挑戰！</h2>
+                    <p className="text-xl text-gray-700 max-w-2xl leading-relaxed bg-white/60 p-6 rounded-2xl shadow-sm">
+                        剛才的測驗讓我們體會到，隨手丟棄的<strong>膠水樽</strong>和<strong>膠袋</strong>，在海中看起來就像海洋生物的食物。<br/><br/>
+                        減少使用即棄塑膠，就是在保護這些無辜的生命。
+                    </p>
+                    <button 
+                        onClick={() => { setStep('start'); setRevealedCount(0); setGuess6to10([]); setGuess1to5([]); }}
+                        className="mt-8 bg-green-500 hover:bg-green-600 text-white text-xl font-bold py-3 px-8 rounded-full shadow-lg flex items-center transition-transform hover:scale-105"
+                    >
+                        <RefreshCcw className="mr-2 w-6 h-6" /> 重新體驗
+                    </button>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-gradient-to-b from-cyan-50 to-blue-200 font-sans text-gray-800 selection:bg-blue-300 pb-12">
+                    <header className="bg-white/50 backdrop-blur-md shadow-sm p-4 sticky top-0 z-50">
+                        <div className="max-w-6xl mx-auto flex justify-between items-center">
+                            <div className="flex items-center gap-2 font-bold text-blue-800 text-xl">
+                                <span className="text-2xl">🌊</span> 認識海洋污染
+                            </div>
+                            <div className="text-sm text-gray-500 font-medium hidden md:block">
+                                {step === 'start' && "準備開始"}
+                                {step === 'guess_6_10' && "階段 1: 預測 (6-10位)"}
+                                {step === 'ranking_6_10' && "階段 1: 揭曉數據"}
+                                {step === 'guess_1_5' && "階段 2: 預測 (1-5位)"}
+                                {step === 'ranking_1_5' && "階段 2: 揭曉數據"}
+                                {step === 'quiz_intro' || step === 'quiz' ? "階段 3: 視覺測驗" : ""}
+                                {step === 'end' && "總結"}
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="p-4 md:p-8 transition-all duration-500">
+                        {step === 'start' && renderStart()}
+                        {(step === 'guess_6_10' || step === 'guess_1_5') && renderGuess()}
+                        {(step === 'ranking_6_10' || step === 'ranking_1_5') && renderRanking()}
+                        {step === 'quiz_intro' && renderQuizIntro()}
+                        {step === 'quiz' && renderQuiz()}
+                        {step === 'end' && renderEnd()}
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
